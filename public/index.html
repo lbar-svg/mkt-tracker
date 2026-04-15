@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MKT Tracker — Avances Semanales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#d22b1c;
+  --red-light:#fae8e7;
+  --red-mid:#f0a09a;
+  --gray:#585759;
+  --gray-light:#f2f2f2;
+  --gray-mid:#e0dfe0;
+  --border:#e0dfe0;
+  --text:#1a1a1a;
+  --text-2:#585759;
+  --text-3:#9b9a9b;
+  --bg:#ffffff;
+  --bg-2:#f8f8f8;
+  --bg-3:#f2f2f2;
+  --green:#1d7a48;
+  --green-light:#e6f5ee;
+  --blue:#1a52a8;
+  --blue-light:#e6eef8;
+  --amber:#8a5c00;
+  --amber-light:#fdf3dc;
+  --purple:#5c2da8;
+  --purple-light:#f0eafd;
+  --shadow:0 1px 3px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.04);
+}
+html{font-size:14px}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg-3);
+  color:var(--text);
+  min-height:100vh;
+}
+.topbar{
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:56px;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:28px;height:28px;
+  background:var(--red);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:14px;height:14px;fill:#fff}
+.logo-text{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.logo-text span{color:var(--red)}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.week-label{font-size:12px;color:var(--text-3);font-family:'DM Mono',monospace}
+.sync-status{
+  font-size:11px;
+  font-family:'DM Mono',monospace;
+  color:var(--text-3);
+  background:var(--bg-2);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:5px 8px;
+}
+.sync-status.ok{color:var(--green);border-color:#cfe9dc;background:#f3fbf7}
+.sync-status.warn{color:var(--amber);border-color:#f0dfb3;background:#fffaf0}
+.sync-status.err{color:var(--red);border-color:#efc3bf;background:#fff7f6}
+.topbar-btn,
+.topbar-btn-secondary{
+  border:none;
+  border-radius:7px;
+  padding:6px 14px;
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:opacity .15s, background .15s;
+}
+.topbar-btn{
+  background:var(--red);
+  color:#fff;
+}
+.topbar-btn:hover{opacity:.88}
+.topbar-btn-secondary{
+  background:var(--bg-2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.topbar-btn-secondary:hover{background:var(--gray-light)}
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:var(--bg);
+  border-right:1px solid var(--border);
+  padding:1.25rem 0;
+  position:sticky;top:56px;
+  height:calc(100vh - 56px);
+  overflow-y:auto;
+}
+.sidebar-section{margin-bottom:.5rem}
+.sidebar-section-label{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-3);padding:.5rem 1.25rem .25rem;
+}
+.sidebar-item{
+  display:flex;align-items:center;gap:8px;
+  padding:.5rem 1.25rem;cursor:pointer;
+  font-size:13px;color:var(--text-2);
+  border-radius:0;transition:background .12s,color .12s;
+  border-left:2px solid transparent;
+}
+.sidebar-item:hover{background:var(--bg-2);color:var(--text)}
+.sidebar-item.active{background:var(--red-light);color:var(--red);border-left-color:var(--red);font-weight:500}
+.sidebar-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.sidebar-count{
+  margin-left:auto;font-size:10px;font-family:'DM Mono',monospace;
+  background:var(--bg-3);color:var(--text-3);
+  padding:1px 6px;border-radius:99px;
+}
+.main{flex:1;padding:1.5rem 2rem;overflow-y:auto}
+.metrics-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:1.5rem;
+}
+.metric-card{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:1rem 1.125rem;
+  box-shadow:var(--shadow);
+}
+.metric-card .val{font-size:26px;font-weight:600;line-height:1;margin-bottom:4px;letter-spacing:-.02em}
+.metric-card .lbl{font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em}
+.metric-card .val.red{color:var(--red)}
+.metric-card .val.green{color:var(--green)}
+.metric-card .val.blue{color:var(--blue)}
+.progress-wrap{margin-top:8px}
+.progress-bg{height:3px;background:var(--bg-3);border-radius:2px;overflow:hidden}
+.progress-fill{height:3px;background:var(--red);border-radius:2px;transition:width .5s ease}
+.progress-label{font-size:10px;color:var(--text-3);margin-top:3px;font-family:'DM Mono',monospace}
+.week-summary{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;padding:.875rem 1.25rem;
+  display:flex;flex-wrap:wrap;gap:1rem;
+  margin-bottom:1.5rem;box-shadow:var(--shadow);
+  align-items:center;
+}
+.ws-item{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:5px}
+.ws-item b{color:var(--text);font-weight:600}
+.ws-divider{width:1px;height:14px;background:var(--border)}
+.section{margin-bottom:1.5rem}
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.625rem;
+}
+.section-title{
+  font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--text-3);
+}
+.section-add{
+  display:flex;align-items:center;gap:5px;
+  font-size:12px;color:var(--red);cursor:pointer;
+  background:none;border:1px solid var(--red-mid);
+  border-radius:6px;padding:4px 10px;
+  font-family:'DM Sans',sans-serif;
+  transition:background .12s;
+}
+.section-add:hover{background:var(--red-light)}
+.task-list{display:flex;flex-direction:column;gap:6px}
+.task-card{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px 12px;
+  display:flex;align-items:flex-start;gap:10px;
+  box-shadow:var(--shadow);
+  transition:border-color .15s;
+}
+.task-card:hover{border-color:var(--gray-mid)}
+.task-avatar{
+  width:30px;height:30px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:600;flex-shrink:0;
+}
+.av-mkt{background:var(--red-light);color:var(--red)}
+.av-admin{background:var(--blue-light);color:var(--blue)}
+.av-sost{background:var(--green-light);color:var(--green)}
+.av-ti{background:var(--purple-light);color:var(--purple)}
+.av-ops{background:var(--amber-light);color:var(--amber)}
+.av-meet{background:var(--bg-3);color:var(--gray)}
+.task-body{flex:1;min-width:0}
+.task-row1{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+.task-name{font-size:13px;font-weight:500;color:var(--text)}
+.task-name.done{text-decoration:line-through;opacity:.5}
+.task-note{font-size:11px;color:var(--text-3);margin-bottom:4px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.task-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:99px;
+  font-size:10px;font-weight:500;white-space:nowrap;
+}
+.b-done{background:var(--green-light);color:var(--green)}
+.b-priority{background:var(--red-light);color:var(--red)}
+.b-followup{background:var(--blue-light);color:var(--blue)}
+.b-pending{background:var(--amber-light);color:var(--amber)}
+.b-meeting{background:var(--bg-3);color:var(--gray)}
+.area-tag{
+  font-size:10px;color:var(--text-3);
+  font-family:'DM Mono',monospace;
+}
+.date-picker-wrap{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;border:1px solid var(--border);
+  border-radius:6px;padding:2px 8px;
+  background:var(--bg-2);color:var(--text-3);
+  cursor:pointer;
+}
+.date-picker-wrap input[type=date]{
+  border:none;background:transparent;
+  font-size:10px;color:var(--text-3);
+  font-family:'DM Mono',monospace;
+  width:95px;cursor:pointer;outline:none;
+}
+.date-picker-wrap input[type=date]::-webkit-calendar-picker-indicator{
+  opacity:.4;width:10px;cursor:pointer;
+}
+.task-controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.status-sel{
+  font-size:11px;border:1px solid var(--border);
+  border-radius:6px;padding:3px 6px;
+  background:var(--bg-2);color:var(--text-2);
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  max-width:130px;
+}
+.del-btn{
+  background:none;border:none;color:var(--text-3);
+  cursor:pointer;font-size:16px;line-height:1;
+  padding:0;transition:color .12s;
+}
+.del-btn:hover{color:var(--red)}
+.empty{
+  text-align:center;padding:2rem;
+  color:var(--text-3);font-size:12px;
+  border:1px dashed var(--border);
+  border-radius:10px;background:var(--bg);
+}
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.4);z-index:200;
+  align-items:center;justify-content:center;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg);border-radius:14px;
+  border:1px solid var(--border);
+  padding:1.5rem;width:380px;max-width:94vw;
+  box-shadow:0 8px 40px rgba(0,0,0,.18);
+}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:1rem;color:var(--text)}
+.form-group{margin-bottom:.875rem}
+.form-group label{
+  display:block;font-size:11px;font-weight:500;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-3);margin-bottom:5px;
+}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;
+  font-size:13px;background:var(--bg-2);
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  transition:border-color .15s;outline:none;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  border-color:var(--red);
+}
+.form-group textarea{resize:vertical;min-height:64px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.125rem}
+.btn-cancel{
+  background:none;border:1px solid var(--border);
+  border-radius:8px;padding:7px 16px;
+  font-size:13px;cursor:pointer;
+  color:var(--text-2);font-family:'DM Sans',sans-serif;
+  transition:background .12s;
+}
+.btn-cancel:hover{background:var(--bg-2)}
+.btn-save{
+  background:var(--red);border:none;
+  border-radius:8px;padding:7px 18px;
+  font-size:13px;font-weight:500;cursor:pointer;
+  color:#fff;font-family:'DM Sans',sans-serif;
+  transition:opacity .15s;
+}
+.btn-save:hover{opacity:.88}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .main{padding:1rem}
+  .metrics-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .topbar{padding:0 1rem}
+  .week-label{display:none}
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.task-card{animation:fadeIn .2s ease both}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 14 14"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1" opacity=".45"/></svg>
+    </div>
+    <span class="logo-text">MKT <span>Tracker</span></span>
+  </div>
+  <div class="topbar-right">
+    <span class="week-label" id="week-label"></span>
+    <span class="sync-status" id="sync-status">Sincronizando…</span>
+    <button class="topbar-btn-secondary" id="btn-refresh">Actualizar</button>
+    <button class="topbar-btn" id="btn-new-top">+ Nueva tarea</button>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Vista</div>
+      <div class="sidebar-item active" data-filter-kind="section" data-filter-value="all">
+        <div class="sidebar-dot" style="background:var(--gray)"></div>
+        Todas las tareas
+        <span class="sidebar-count" id="cnt-all">0</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Secciones</div>
+      <div class="sidebar-item" data-filter-kind="section" data-filter-value="mkt">
+        <div class="sidebar-dot" style="background:var(--red)"></div>
+        MKT Prioridades
+        <span class="sidebar-count" id="cnt-mkt">0</span>
+      </div>
+      <div class="sidebar-item" data-filter-kind="section" data-filter-value="areas">
+        <div class="sidebar-dot" style="background:var(--blue)"></div>
+        Otras áreas
+        <span class="sidebar-count" id="cnt-areas">0</span>
+      </div>
+      <div class="sidebar-item" data-filter-kind="section" data-filter-value="followup">
+        <div class="sidebar-dot" style="background:var(--amber)"></div>
+        Seguimientos
+        <span class="sidebar-count" id="cnt-followup">0</span>
+      </div>
+      <div class="sidebar-item" data-filter-kind="section" data-filter-value="meeting">
+        <div class="sidebar-dot" style="background:var(--gray)"></div>
+        Reuniones
+        <span class="sidebar-count" id="cnt-meeting">0</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Estado</div>
+      <div class="sidebar-item" data-filter-kind="status" data-filter-value="done">
+        <div class="sidebar-dot" style="background:var(--green)"></div>
+        Completadas
+        <span class="sidebar-count" id="cnt-done">0</span>
+      </div>
+      <div class="sidebar-item" data-filter-kind="status" data-filter-value="pending">
+        <div class="sidebar-dot" style="background:var(--amber)"></div>
+        Pend. confirmación
+        <span class="sidebar-count" id="cnt-pending">0</span>
+      </div>
+      <div class="sidebar-item" data-filter-kind="status" data-filter-value="priority">
+        <div class="sidebar-dot" style="background:var(--red)"></div>
+        Prioridad
+        <span class="sidebar-count" id="cnt-priority">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="metrics-grid" id="metrics-grid"></div>
+    <div class="week-summary" id="week-summary"></div>
+
+    <div class="section" id="sec-mkt">
+      <div class="section-header">
+        <span class="section-title">MKT — Prioridades</span>
+        <button class="section-add" onclick="openModal('mkt')">+ Añadir</button>
+      </div>
+      <div class="task-list" id="list-mkt"></div>
+    </div>
+
+    <div class="section" id="sec-areas">
+      <div class="section-header">
+        <span class="section-title">Otras áreas</span>
+        <button class="section-add" onclick="openModal('areas')">+ Añadir</button>
+      </div>
+      <div class="task-list" id="list-areas"></div>
+    </div>
+
+    <div class="section" id="sec-followup">
+      <div class="section-header">
+        <span class="section-title">Seguimientos</span>
+        <button class="section-add" onclick="openModal('followup')">+ Añadir</button>
+      </div>
+      <div class="task-list" id="list-followup"></div>
+    </div>
+
+    <div class="section" id="sec-meeting">
+      <div class="section-header">
+        <span class="section-title">Reuniones por confirmar</span>
+        <button class="section-add" onclick="openModal('meeting')">+ Añadir</button>
+      </div>
+      <div class="task-list" id="list-meeting"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Nueva tarea</div>
+    <div class="form-group">
+      <label>Nombre de la tarea</label>
+      <input type="text" id="m-name" placeholder="Descripción de la tarea..." maxlength="180" />
+    </div>
+    <div class="form-group">
+      <label>Área / Solicitante</label>
+      <input type="text" id="m-area" placeholder="MKT, Admin, TI, Sostenibilidad, Ops..." maxlength="80" />
+    </div>
+    <div class="form-group">
+      <label>Estado</label>
+      <select id="m-status">
+        <option value="priority">Prioridad</option>
+        <option value="done">Completado</option>
+        <option value="followup">Seguimiento</option>
+        <option value="pending">Pendiente de confirmación</option>
+        <option value="meeting">Reunión</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Nota / Detalle</label>
+      <textarea id="m-note" placeholder="Observaciones, contexto, pendientes..." maxlength="1500"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="m-date" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveTask()">Guardar tarea</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '/api/tasks';
+const FALLBACK_STORAGE_KEY = 'mkt_tracker_cache_v3';
+
+let currentSection = 'mkt';
+let activeFilter = { kind: 'section', value: 'all' };
+let tasks = [];
+let isUsingFallback = false;
+
+function updateSyncStatus(text, type = '') {
+  const el = document.getElementById('sync-status');
+  el.textContent = text;
+  el.className = `sync-status ${type}`.trim();
+}
+
+function loadFallbackTasks() {
+  try {
+    const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveFallbackTasks() {
+  try {
+    localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(tasks));
+  } catch {}
+}
+
+function escapeHTML(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
+function normalizeText(value, maxLength) {
+  return String(value ?? '').trim().slice(0, maxLength);
+}
+
+function isValidDateString(dateStr) {
+  if (!dateStr) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year &&
+    utc.getUTCMonth() === month - 1 &&
+    utc.getUTCDate() === day
+  );
+}
+
+function sanitizeClientTask(task) {
+  const id = Number(task.id);
+  return {
+    id: Number.isInteger(id) && id > 0 ? id : 1,
+    section: ['mkt', 'areas', 'followup', 'meeting'].includes(task.section) ? task.section : 'mkt',
+    name: normalizeText(task.name, 180),
+    area: normalizeText(task.area, 80) || 'MKT',
+    status: ['priority', 'done', 'followup', 'pending', 'meeting'].includes(task.status) ? task.status : 'priority',
+    note: normalizeText(task.note, 1500),
+    date: isValidDateString(task.date) ? (task.date || '') : ''
+  };
+}
+
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+    ...options
+  });
+  const contentType = response.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+  const body = isJson ? await response.json() : await response.text();
+  if (!response.ok) {
+    const message = isJson && body && body.error ? body.error : `HTTP ${response.status}`;
+    throw new Error(message);
+  }
+  return body;
+}
+
+async function replaceServerData(fullTasks) {
+  const cleanTasks = fullTasks.map(sanitizeClientTask).filter(task => task.name);
+  const result = await apiRequest(API_BASE, {
+    method: 'PUT',
+    body: JSON.stringify(cleanTasks)
+  });
+  if (result && Array.isArray(result.data)) {
+    tasks = result.data.map(sanitizeClientTask);
+    saveFallbackTasks();
+  }
+}
+
+async function loadTasksFromServer() {
+  updateSyncStatus('Sincronizando…');
+  try {
+    const data = await apiRequest(API_BASE, { method: 'GET' });
+    const incoming = Array.isArray(data) ? data : [];
+    tasks = incoming.map(sanitizeClientTask);
+    saveFallbackTasks();
+    isUsingFallback = false;
+    updateSyncStatus('Servidor conectado', 'ok');
+  } catch (error) {
+    console.error('Error cargando desde API:', error);
+    const fallback = loadFallbackTasks();
+    if (fallback && fallback.length) {
+      tasks = fallback.map(sanitizeClientTask);
+      isUsingFallback = true;
+      updateSyncStatus('Modo local temporal', 'warn');
+    } else {
+      tasks = [];
+      isUsingFallback = true;
+      updateSyncStatus('Sin datos del servidor', 'err');
+    }
+  }
+  renderAll();
+}
+
+async function persistTasks() {
+  saveFallbackTasks();
+  updateSyncStatus('Guardando…');
+  try {
+    await replaceServerData(tasks);
+    isUsingFallback = false;
+    updateSyncStatus('Sincronizado', 'ok');
+    renderAll();
+  } catch (error) {
+    console.error('Error guardando en API:', error);
+    isUsingFallback = true;
+    updateSyncStatus('Guardado solo local', 'warn');
+  }
+}
+
+async function refreshFromServer() {
+  await loadTasksFromServer();
+}
+
+function areaAvatar(area) {
+  const a = String(area || '').toLowerCase();
+  if (a.includes('mkt')) return { cls:'av-mkt', letter:'MKT' };
+  if (a.includes('admin')) return { cls:'av-admin', letter:'ADM' };
+  if (a.includes('sost')) return { cls:'av-sost', letter:'SOS' };
+  if (a === 'ti' || a.includes('ti')) return { cls:'av-ti', letter:'TI' };
+  if (a.includes('ops')) return { cls:'av-ops', letter:'OPS' };
+  if (a.includes('meet') || a.includes('reu')) return { cls:'av-meet', letter:'REU' };
+  return { cls:'av-meet', letter: normalizeText(area || '---', 3).toUpperCase() };
+}
+
+const STATUS_BADGE = {
+  done:'b-done', priority:'b-priority',
+  followup:'b-followup', pending:'b-pending', meeting:'b-meeting'
+};
+const STATUS_LABEL = {
+  done:'Completado', priority:'Prioridad',
+  followup:'Seguimiento', pending:'Pend. confirmación', meeting:'Reunión'
+};
+
+function formatDate(d) {
+  if (!d) return '';
+  const [year, month, day] = d.split('-');
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${day} ${months[Number(month) - 1]} ${year}`;
+}
+
+function getFilteredTasksForSection(section) {
+  let list = tasks.filter(t => t.section === section);
+  if (activeFilter.kind === 'status') {
+    list = list.filter(t => t.status === activeFilter.value);
+  }
+  return list.sort((a, b) => a.id - b.id);
+}
+
+function renderSection(section) {
+  const list = document.getElementById('list-' + section);
+  const items = getFilteredTasksForSection(section);
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Sin tareas en esta sección</div>';
+    return;
+  }
+  list.innerHTML = items.map(taskHTML).join('');
+}
+
+function taskHTML(task) {
+  const av = areaAvatar(task.area);
+  const badge = STATUS_BADGE[task.status] || 'b-followup';
+  const lbl = STATUS_LABEL[task.status] || task.status;
+  const nameClass = task.status === 'done' ? 'task-name done' : 'task-name';
+  const noteHTML = task.note ? `<div class="task-note">${escapeHTML(task.note)}</div>` : '';
+  const formattedDate = task.date ? `<span style="font-size:10px;color:var(--text-3);font-family:'DM Mono',monospace">${escapeHTML(formatDate(task.date))}</span>` : '';
+  return `
+    <div class="task-card" id="task-${Number(task.id)}">
+      <div class="task-avatar ${av.cls}">${escapeHTML(av.letter)}</div>
+      <div class="task-body">
+        <div class="task-row1">
+          <span class="${nameClass}">${escapeHTML(task.name)}</span>
+          <span class="badge ${badge}">${escapeHTML(lbl)}</span>
+          <span class="area-tag">${escapeHTML(task.area || '')}</span>
+        </div>
+        ${noteHTML}
+        <div class="task-footer">
+          <div class="date-picker-wrap" title="Fecha">
+            📅 <input type="date" value="${escapeHTML(task.date || '')}" onchange="setDate(${Number(task.id)}, this.value)" />
+          </div>
+          ${formattedDate}
+        </div>
+      </div>
+      <div class="task-controls">
+        <select class="status-sel" onchange="changeStatus(${Number(task.id)}, this.value)">
+          <option value="priority" ${task.status === 'priority' ? 'selected' : ''}>Prioridad</option>
+          <option value="done" ${task.status === 'done' ? 'selected' : ''}>Completado</option>
+          <option value="followup" ${task.status === 'followup' ? 'selected' : ''}>Seguimiento</option>
+          <option value="pending" ${task.status === 'pending' ? 'selected' : ''}>Pend. conf.</option>
+          <option value="meeting" ${task.status === 'meeting' ? 'selected' : ''}>Reunión</option>
+        </select>
+        <button class="del-btn" onclick="deleteTask(${Number(task.id)})" title="Eliminar tarea">×</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderMetrics() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.status === 'done').length;
+  const inProgress = tasks.filter(t => t.status === 'followup' || t.status === 'priority').length;
+  const pending = tasks.filter(t => t.status === 'pending').length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('metrics-grid').innerHTML = `
+    <div class="metric-card">
+      <div class="val">${total}</div>
+      <div class="lbl">Total tareas</div>
+    </div>
+    <div class="metric-card">
+      <div class="val green">${done}</div>
+      <div class="lbl">Completadas</div>
+      <div class="progress-wrap">
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%;background:var(--green)"></div></div>
+        <div class="progress-label">${pct}% completado</div>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="val blue">${inProgress}</div>
+      <div class="lbl">En seguimiento</div>
+    </div>
+    <div class="metric-card">
+      <div class="val red">${pending}</div>
+      <div class="lbl">Pend. confirmación</div>
+      <div class="progress-wrap">
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label">${pct}% avance semanal</div>
+      </div>
+    </div>`;
+
+  const mkt = tasks.filter(t => t.section === 'mkt').length;
+  const areas = tasks.filter(t => t.section === 'areas').length;
+  const followup = tasks.filter(t => t.section === 'followup').length;
+  const meetings = tasks.filter(t => t.section === 'meeting').length;
+  document.getElementById('week-summary').innerHTML = `
+    <span class="ws-item"><b>${done}</b> completadas</span>
+    <span class="ws-divider"></span>
+    <span class="ws-item"><b>${followup}</b> en seguimiento</span>
+    <span class="ws-divider"></span>
+    <span class="ws-item"><b>${pending}</b> pend. confirmación</span>
+    <span class="ws-divider"></span>
+    <span class="ws-item"><b>${meetings}</b> reuniones por confirmar</span>
+    <span class="ws-divider"></span>
+    <span class="ws-item"><b>${mkt}</b> tareas MKT · <b>${areas}</b> otras áreas</span>
+  `;
+}
+
+function renderSidebarCounts() {
+  const by = (fn) => tasks.filter(fn).length;
+  document.getElementById('cnt-all').textContent = tasks.length;
+  document.getElementById('cnt-mkt').textContent = by(t => t.section === 'mkt');
+  document.getElementById('cnt-areas').textContent = by(t => t.section === 'areas');
+  document.getElementById('cnt-followup').textContent = by(t => t.section === 'followup');
+  document.getElementById('cnt-meeting').textContent = by(t => t.section === 'meeting');
+  document.getElementById('cnt-done').textContent = by(t => t.status === 'done');
+  document.getElementById('cnt-pending').textContent = by(t => t.status === 'pending');
+  document.getElementById('cnt-priority').textContent = by(t => t.status === 'priority');
+}
+
+function renderSectionsVisibility() {
+  const sections = ['mkt', 'areas', 'followup', 'meeting'];
+  if (activeFilter.kind === 'section') {
+    if (activeFilter.value === 'all') {
+      sections.forEach(s => { document.getElementById('sec-' + s).style.display = ''; });
+    } else {
+      sections.forEach(s => {
+        document.getElementById('sec-' + s).style.display = s === activeFilter.value ? '' : 'none';
+      });
+    }
+  } else {
+    sections.forEach(s => { document.getElementById('sec-' + s).style.display = ''; });
+  }
+}
+
+function renderAll() {
+  renderSectionsVisibility();
+  renderSection('mkt');
+  renderSection('areas');
+  renderSection('followup');
+  renderSection('meeting');
+  renderMetrics();
+  renderSidebarCounts();
+  setWeekLabel();
+}
+
+async function changeStatus(id, value) {
+  tasks = tasks.map(t => t.id === id ? { ...t, status: value } : t);
+  renderAll();
+  await persistTasks();
+}
+
+async function setDate(id, value) {
+  if (!isValidDateString(value)) { alert('La fecha no es válida'); return; }
+  tasks = tasks.map(t => t.id === id ? { ...t, date: value } : t);
+  renderAll();
+  await persistTasks();
+}
+
+async function deleteTask(id) {
+  if (!confirm('¿Eliminar esta tarea?')) return;
+  tasks = tasks.filter(t => t.id !== id);
+  renderAll();
+  await persistTasks();
+}
+
+function setActiveSidebarItem(target) {
+  document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+  target.classList.add('active');
+}
+
+function applyFilter(kind, value, element) {
+  activeFilter = { kind, value };
+  setActiveSidebarItem(element);
+  renderAll();
+}
+
+function openModal(section) {
+  currentSection = section;
+  document.getElementById('modal-title').textContent = section === 'meeting' ? 'Nueva reunión' : 'Nueva tarea';
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-area').value = '';
+  document.getElementById('m-note').value = '';
+  document.getElementById('m-date').value = '';
+  const statusSelect = document.getElementById('m-status');
+  statusSelect.value = section === 'meeting' ? 'meeting' : section === 'followup' ? 'followup' : 'priority';
+  document.getElementById('modal-bg').classList.add('open');
+  setTimeout(() => document.getElementById('m-name').focus(), 10);
+}
+
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+}
+
+async function saveTask() {
+  const nameInput = document.getElementById('m-name');
+  const name = normalizeText(nameInput.value, 180);
+  if (!name) {
+    nameInput.style.borderColor = 'var(--red)';
+    nameInput.focus();
+    return;
+  }
+  nameInput.style.borderColor = '';
+  const nextId = tasks.length ? Math.max(...tasks.map(t => Number(t.id) || 0)) + 1 : 1;
+  const newTask = sanitizeClientTask({
+    id: nextId,
+    section: currentSection,
+    name,
+    area: normalizeText(document.getElementById('m-area').value, 80) || 'MKT',
+    status: document.getElementById('m-status').value,
+    note: normalizeText(document.getElementById('m-note').value, 1500),
+    date: document.getElementById('m-date').value
+  });
+  tasks.push(newTask);
+  closeModal();
+  renderAll();
+  await persistTasks();
+}
+
+function setWeekLabel() {
+  const now = new Date();
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const currentDay = now.getDay();
+  const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
+  const monday = new Date(now);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(now.getDate() + mondayOffset);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  document.getElementById('week-label').textContent =
+    `Semana ${monday.getDate()} – ${sunday.getDate()} ${months[sunday.getMonth()]} ${sunday.getFullYear()}`;
+}
+
+document.getElementById('modal-bg').addEventListener('click', (event) => {
+  if (event.target === document.getElementById('modal-bg')) closeModal();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeModal();
+});
+document.getElementById('btn-refresh').addEventListener('click', refreshFromServer);
+document.getElementById('btn-new-top').addEventListener('click', () => openModal('mkt'));
+document.querySelectorAll('.sidebar-item').forEach((item) => {
+  item.addEventListener('click', () => {
+    applyFilter(item.dataset.filterKind, item.dataset.filterValue, item);
+  });
+});
+
+loadTasksFromServer();
+</script>
+</body>
+</html>
